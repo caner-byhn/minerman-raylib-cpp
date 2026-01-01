@@ -1,8 +1,7 @@
 #include <iostream>
 #include "raylib.h"
-#include "map.h"
-
-Block::Block(): size(30.f), scale(1.f) {}
+#include "tileRenderer.h"
+#include "tile.h"
 
 void activateGrid(int width, int height, float blockSize) {
     int blockSizeInt = static_cast<int>(blockSize);

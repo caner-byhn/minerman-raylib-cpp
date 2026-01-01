@@ -3,8 +3,9 @@
 #include "player.h"
 
 
-Player::Player(): pos({0, 350}), crosshairPos({0,0}) ,speed(125.0f) {}
-
+Player::Player(): pos({0, 350}), crosshairPos({0,0}) ,speed(125.0f) {
+    playerSprite = LoadTexture("../assets/player.png");
+}
 
 void Player::move() {
     crosshairPos = GetMousePosition();
@@ -23,7 +24,7 @@ void Player::move() {
 }
 
 void Player::draw() {
-    DrawRectangle(pos.x, pos.y, 30, 30, RED);
+    DrawTextureEx(playerSprite, pos, 0.0f, 1.f, WHITE);
 
     DrawCircleLines(crosshairPos.x, crosshairPos.y, 5.f, WHITE);
 }

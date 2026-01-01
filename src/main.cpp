@@ -1,7 +1,7 @@
 #include <iostream>
 #include "raylib.h"
 #include "player.h"
-#include "map.h"
+#include "tileRenderer.h"
 
 
 int main() {
