@@ -12,7 +12,10 @@ struct Player {
     int playerTile = 0;
 
     Player();
-    void move();
+    void move(TileMap& tileMap, TileSet& tileSet);
     void draw();
-    bool detectCollision(TileMap& tileMap, TileSet& tileSet);
+    bool detectCollision(TileMap& tileMap, TileSet& tileSet, float x, float y);
 };
+
+int getCornerTile(Vector2 corner, float tileSize, int mapWidth);
+bool detectCollisionDebug(Player& player ,TileMap& tileMap, TileSet& tileSet);

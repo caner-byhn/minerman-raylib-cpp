@@ -21,8 +21,8 @@ int main() {
 
     while (!WindowShouldClose()) {
 
-        player.move();
-        colliding = player.detectCollision(t_map, tileSet);
+        player.move(t_map, tileSet);
+        colliding = detectCollisionDebug(player, t_map, tileSet);
 
         if (IsKeyPressed(KEY_LEFT_ALT))
             grid = !grid;
