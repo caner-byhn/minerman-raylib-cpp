@@ -1,24 +1,43 @@
 #pragma once
 
 #include <vector>
+#include <array>
 #include "raylib.h"
 
-enum class tileType {
-    EMPTY,
+enum class tileType : int {
+    EMPTY = 0,
     DIRT,
-    STONE
+    STONE,
+    COUNT
+};
+
+constexpr int TILE_COUNT = (int)tileType::COUNT;
+
+struct TileSet {
+    std::array<Texture2D, TILE_COUNT> textures;
+
+    TileSet();
+    ~TileSet();
+    void load();
 };
 
 struct Tile {
     tileType t_type = tileType::EMPTY;
-    Tile();
 };
 
 struct TileMap {
     std::vector<Tile> tiles;
+    int width;
+    int height;
+    int size;
+
+    TileMap(int size = 2500, int width = 50);
+    void drawTileMap(TileSet& tileSet);
 };
 
 void activateGrid(int width, int height, float blockSize);
-float perlin(Vector2 gradientVector);
-unsigned int hash(int x, int y);
-Vector2 gradient(int x, int y);
+
+float perlin(Vector2 vec);
+Vector2 randomGradient(int ix, int iy);
+float dotGridGradient(int ix, int iy, float x, float y);
+float interpolate(float a0, float a1, float w);

@@ -5,20 +5,24 @@
 
 
 int main() {
-    const int screenWidth = 1200;
-    const int screenHeight = 700;
+    const int screenWidth = 800;
+    const int screenHeight = 600;
 
     InitWindow(screenWidth, screenHeight, "minerman");
     SetTargetFPS(60);
-    HideCursor();
+    DisableCursor();
 
     Player player;
+    TileSet tileSet;
+    TileMap t_map;
 
     bool grid = false;
+    bool colliding = false;
 
     while (!WindowShouldClose()) {
 
         player.move();
+        colliding = player.detectCollision(t_map, tileSet);
 
         if (IsKeyPressed(KEY_LEFT_ALT))
             grid = !grid;
@@ -26,7 +30,20 @@ int main() {
         BeginDrawing();
             ClearBackground(BLACK);
 
-            player.draw();
+            BeginMode2D(player.playerCamera);
+                t_map.drawTileMap(tileSet);
+                player.draw();
+
+            EndMode2D();
+
+            DrawRectangleLines(0, 0, 220, 60, RED);
+            if (colliding) {
+                DrawText("Colliding: TRUE", 15, 7.5f, 20, RED);
+            }
+            else {
+                DrawText("Colliding: FALSE", 15, 7.5f, 20, RED);
+            }
+            DrawText(TextFormat("Current Tile: %i", player.playerTile), 15, 30, 20, RED);
 
         EndDrawing();
     }
