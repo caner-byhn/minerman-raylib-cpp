@@ -1,4 +1,5 @@
 #include <iostream>
+#include <random>
 #include "math.h"
 #include "raylib.h"
 #include "player.h"
@@ -12,16 +13,28 @@ Player::Player(): pos({0, 350}), crosshairPos({0,0}) ,speed(125.0f) {
     playerCamera.rotation = 0.0f;
 }
 
+void Player::setSpawn(TileMap& tileMap, TileSet& tileSet) {
+    float tileSize = tileSet.textures[0].width;
+    float playerSize = playerSprite.width * 0.5f;
+
+    std::cout << "Empty Tiles: " << tileMap.emptyTilesIdx.size() << "\n";
+
+    int rndTile = randomInt(0, tileMap.emptyTilesIdx.size());
+
+    float x = (tileMap.emptyTilesIdx[rndTile] % tileMap.width) * tileSize + playerSize * 0.5f;
+    float y = (tileMap.emptyTilesIdx[rndTile] / tileMap.width) * tileSize + playerSize * 0.5f;
+    
+    pos = {x,y};
+}
+
 void Player::move(TileMap& tileMap, TileSet& tileSet) {
     float tileSize = tileSet.textures[0].width;
     float playerSize = playerSprite.width * 0.5f;
+    float miningRange = 60.f;
     Vector2 predictedPos = pos;
 
     playerCamera.zoom = expf(logf(playerCamera.zoom) + ((float)GetMouseWheelMove()*0.1f));
-    crosshairPos = GetMousePosition();
-
-    crosshairPos.x += playerCamera.target.x;
-    crosshairPos.y += playerCamera.target.y;
+    crosshairPos = GetScreenToWorld2D(GetMousePosition(), playerCamera);
 
     if (IsKeyPressed(KEY_R))
     {
@@ -74,6 +87,10 @@ void Player::move(TileMap& tileMap, TileSet& tileSet) {
             pos.y = clampY;
         }
     }
+
+    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && hypotenus(*this) <= miningRange) {
+        mineBlock(tileMap, tileSet, tileSize);
+    }
     
     if (IsKeyDown(KEY_LEFT_CONTROL) && IsKeyPressed(KEY_SPACE)) {
         std::cout << "Teleport::\n";
@@ -91,6 +108,21 @@ void Player::move(TileMap& tileMap, TileSet& tileSet) {
     }
     if (pos.y < 0) {
         pos.y = 0;
+    }
+}
+
+void Player::mineBlock(TileMap& tileMap ,TileSet& tileSet, float tileSize) {
+    int crosshairTile = getCornerTile(crosshairPos, tileSize, tileMap.width);
+
+    if (tileMap.tiles[crosshairTile].t_type == tileType::DIRT) {
+        tileMap.tiles[crosshairTile].t_type = tileType::EMPTY;
+
+        float targetTileX = (crosshairTile % tileMap.width) * tileSize;
+        float targetTileY = (crosshairTile / tileMap.width) * tileSize;
+
+        std::cout << "Dug dirt tile at position: {"
+                  << targetTileX << "," << targetTileY
+                  << "}" << "\n";
     }
 }
 
@@ -169,4 +201,22 @@ bool detectCollisionDebug(Player& player ,TileMap& tileMap, TileSet& tileSet) {
     }
 
     return colliding;
+}
+
+float hypotenus(Player& player) {
+    float playerSize = player.playerSprite.width * 0.5f;
+
+    float a = player.crosshairPos.x - (player.pos.x + playerSize * 0.5f);
+    float b = player.crosshairPos.y - (player.pos.y + playerSize * 0.5f);
+    
+    return sqrtf(a*a + b*b);
+}
+
+int randomInt(int min, int max) {
+    static thread_local std::mt19937 rng{std::random_device{}()};
+    int num = std::uniform_int_distribution<int>(min, max)(rng);
+    
+    std::cout << "Random Empty Tile: " << num << "\n";
+
+    return num;
 }

@@ -12,10 +12,14 @@ struct Player {
     int playerTile = 0;
 
     Player();
+    void setSpawn(TileMap& tileMap, TileSet& tileSet);
     void move(TileMap& tileMap, TileSet& tileSet);
     void draw();
+    void mineBlock(TileMap& tileMap ,TileSet& tileSet, float tileSize);
     bool detectCollision(TileMap& tileMap, TileSet& tileSet, float x, float y);
 };
 
+float hypotenus(Player& player);
 int getCornerTile(Vector2 corner, float tileSize, int mapWidth);
 bool detectCollisionDebug(Player& player ,TileMap& tileMap, TileSet& tileSet);
+int randomInt(int min, int max);

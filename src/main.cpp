@@ -10,11 +10,13 @@ int main() {
 
     InitWindow(screenWidth, screenHeight, "minerman");
     SetTargetFPS(60);
-    DisableCursor();
+    HideCursor();
 
     Player player;
     TileSet tileSet;
     TileMap t_map;
+
+    player.setSpawn(t_map, tileSet);
 
     bool grid = false;
     bool colliding = false;

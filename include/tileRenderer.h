@@ -27,6 +27,7 @@ struct Tile {
 
 struct TileMap {
     std::vector<Tile> tiles;
+    std::vector<int> emptyTilesIdx;
     int width;
     int height;
     int size;

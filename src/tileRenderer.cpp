@@ -16,8 +16,10 @@ TileMap::TileMap(int size, int w): size(size), width(w){
 
         float n = perlin({x*scale, y*scale});
 
-        if (n < -0.2f)
+        if (n < -0.2f) {
             tiles[i].t_type = tileType::EMPTY;
+            emptyTilesIdx.push_back(i);
+        }
         else if (n < 0.3f)
             tiles[i].t_type = tileType::DIRT;
         else
@@ -33,14 +35,37 @@ void TileMap::drawTileMap(TileSet& tileSet) {
         int y = i / width;
         Vector2 position = {(float)(x*tileSize), (float)(y*tileSize)};
 
-        if (tiles[i].t_type == tileType::EMPTY)
+        if (tiles[i].t_type == tileType::EMPTY) {
             continue;
+        }
         else if (tiles[i].t_type == tileType::DIRT) {
             DrawTextureEx(tileSet.textures[(int)tileType::DIRT], position, 0.f, 1.f, WHITE);
         }
         else {
             DrawTextureEx(tileSet.textures[(int)tileType::STONE], position, 0.f, 1.f, WHITE);
         }
+    }
+
+    for (int x = -tileSize; x < width * tileSize; x += tileSize) {
+        float y = -tileSize;
+        
+        DrawTextureEx(tileSet.textures[(int)tileType::STONE], {(float)x, y}, 0.f, 1.f, WHITE);
+    }
+
+    for (int x = -tileSize; x < width * tileSize; x += tileSize) {
+        float y = tileSize*height;
+        
+        DrawTextureEx(tileSet.textures[(int)tileType::STONE], {(float)x, y}, 0.f, 1.f, WHITE);
+    }
+
+    for (int y = 0; y < (height * tileSize); y += tileSize) {
+        DrawTextureEx(tileSet.textures[(int)tileType::STONE], {-tileSize, (float)y}, 0.f, 1.f, WHITE);
+    }
+
+    for (int y = -tileSize; y < (height * tileSize + tileSize); y += tileSize) {
+        float x = tileSize * width;
+
+        DrawTextureEx(tileSet.textures[(int)tileType::STONE], {x, (float)y}, 0.f, 1.f, WHITE);
     }
 }
 
