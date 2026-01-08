@@ -111,6 +111,27 @@ void Player::move(TileMap& tileMap, TileSet& tileSet) {
     }
 }
 
+void Player::gatherGold(TileMap& tileMap) {
+    float playerSize = playerSprite.width * 0.5f;
+
+    Vector2 playerCorners[2] = {{pos.x, pos.y},
+                                {pos.x + playerSize, pos.y + playerSize}};
+    
+    for (Gold& gold : tileMap.golds) {
+        Vector2 goldCenter = {gold.pos.x + gold.size * 0.5f, gold.pos.y + gold.size * 0.5f};
+
+        if (goldCenter.x > playerCorners[0].x &&
+            goldCenter.x < playerCorners[1].x &&
+            goldCenter.y > playerCorners[0].y &&
+            goldCenter.y < playerCorners[1].y &&
+            gold.collected == false)
+        {
+            gold.collected = true;
+            std::cout << "Gathered gold at position: {" << gold.pos.x << "," << gold.pos.y << "}\n";
+        }
+    }
+}
+
 void Player::mineBlock(TileMap& tileMap ,TileSet& tileSet, float tileSize) {
     int crosshairTile = getCornerTile(crosshairPos, tileSize, tileMap.width);
 

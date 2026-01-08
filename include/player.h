@@ -15,7 +15,8 @@ struct Player {
     void setSpawn(TileMap& tileMap, TileSet& tileSet);
     void move(TileMap& tileMap, TileSet& tileSet);
     void draw();
-    void mineBlock(TileMap& tileMap ,TileSet& tileSet, float tileSize);
+    void mineBlock(TileMap& tileMap , TileSet& tileSet, float tileSize);
+    void gatherGold(TileMap& tileMap);
     bool detectCollision(TileMap& tileMap, TileSet& tileSet, float x, float y);
 };
 

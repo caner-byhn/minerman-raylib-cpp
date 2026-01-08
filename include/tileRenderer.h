@@ -31,6 +31,7 @@ struct Tile {
 struct Gold {
     Vector2 pos;
     float size = 10.f;
+    bool collected = false;
     Rectangle rect;
 
     Gold(TileMap& tileMap, TileSet& tileSet);

@@ -75,12 +75,14 @@ void TileMap::drawTileMap(TileSet& tileSet) {
     }
 
     for (Gold& gold : golds) {
-        DrawRectanglePro(
-            gold.rect,
-            {gold.size * 0.5f, gold.size * 0.5f},
-            45.0f,
-            GOLD
-        );
+        if (!gold.collected) {
+            DrawRectanglePro(
+                gold.rect,
+                {gold.size * 0.5f, gold.size * 0.5f},
+                45.0f,
+                GOLD
+            );
+        }
     }
 }
 

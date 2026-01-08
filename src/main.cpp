@@ -24,6 +24,7 @@ int main() {
     while (!WindowShouldClose()) {
 
         player.move(t_map, tileSet);
+        player.gatherGold(t_map);
         colliding = detectCollisionDebug(player, t_map, tileSet);
 
         if (IsKeyPressed(KEY_LEFT_ALT))
