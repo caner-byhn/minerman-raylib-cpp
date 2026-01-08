@@ -14,7 +14,7 @@ int main() {
 
     Player player;
     TileSet tileSet;
-    TileMap t_map;
+    TileMap t_map(tileSet);
 
     player.setSpawn(t_map, tileSet);
 

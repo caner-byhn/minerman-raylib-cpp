@@ -4,6 +4,9 @@
 #include <array>
 #include "raylib.h"
 
+struct TileMap;
+struct TileSet;
+
 enum class tileType : int {
     EMPTY = 0,
     DIRT,
@@ -25,14 +28,24 @@ struct Tile {
     tileType t_type = tileType::EMPTY;
 };
 
+struct Gold {
+    Vector2 pos;
+    float size = 10.f;
+    Rectangle rect;
+
+    Gold(TileMap& tileMap, TileSet& tileSet);
+};
+
 struct TileMap {
     std::vector<Tile> tiles;
     std::vector<int> emptyTilesIdx;
     int width;
     int height;
     int size;
+    int goldAmount = 10;
+    std::vector<Gold> golds;
 
-    TileMap(int size = 2500, int width = 50);
+    TileMap(TileSet& tileSet , int size = 2500, int width = 50);
     void drawTileMap(TileSet& tileSet);
 };
 

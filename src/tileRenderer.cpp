@@ -1,10 +1,11 @@
 #include <iostream>
 #include <math.h>
+#include <m_utils.h>
 #include "raylib.h"
 #include "tileRenderer.h"
 
 
-TileMap::TileMap(int size, int w): size(size), width(w){
+TileMap::TileMap(TileSet& tileSet , int size, int w): size(size), width(w){
     height = size / width;
     tiles.resize(size);
 
@@ -24,6 +25,11 @@ TileMap::TileMap(int size, int w): size(size), width(w){
             tiles[i].t_type = tileType::DIRT;
         else
             tiles[i].t_type = tileType::STONE;
+    }
+
+    for (int i = 0; i < goldAmount; i++) {
+        Gold newGold(*this, tileSet);
+        golds.push_back(newGold);
     }
 }
 
@@ -67,6 +73,15 @@ void TileMap::drawTileMap(TileSet& tileSet) {
 
         DrawTextureEx(tileSet.textures[(int)tileType::STONE], {x, (float)y}, 0.f, 1.f, WHITE);
     }
+
+    for (Gold& gold : golds) {
+        DrawRectanglePro(
+            gold.rect,
+            {gold.size * 0.5f, gold.size * 0.5f},
+            45.0f,
+            GOLD
+        );
+    }
 }
 
 TileSet::TileSet() {
@@ -85,6 +100,22 @@ void TileSet::load() {
     textures[(int)tileType::STONE] = LoadTexture("../assets/stone.png");
 }
 
+Gold::Gold(TileMap& tileMap, TileSet& tileSet) {
+    float tileSize = tileSet.textures[0].width;
+    int rndTile = randomInt(0, tileMap.emptyTilesIdx.size());
+
+    float x = (tileMap.emptyTilesIdx[rndTile] % tileMap.width) * tileSize + size * 1.5f;
+    float y = (tileMap.emptyTilesIdx[rndTile] / tileMap.width) * tileSize + size * 1.5f;
+    
+    pos = {x,y};
+
+    rect = {
+        pos.x,
+        pos.y,
+        size,
+        size
+    };
+}
 
 void activateGrid(int width, int height, float blockSize) {
     int blockSizeInt = static_cast<int>(blockSize);
