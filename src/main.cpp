@@ -2,6 +2,7 @@
 #include "raylib.h"
 #include "player.h"
 #include "tileRenderer.h"
+#include "game.h"
 
 
 int main() {
@@ -12,42 +13,23 @@ int main() {
     SetTargetFPS(60);
     HideCursor();
 
-    Player player;
-    TileSet tileSet;
-    TileMap t_map(tileSet);
-
-    player.setSpawn(t_map, tileSet);
-
-    bool grid = false;
-    bool colliding = false;
 
     while (!WindowShouldClose()) {
 
-        player.move(t_map, tileSet);
-        player.gatherGold(t_map);
-        colliding = detectCollisionDebug(player, t_map, tileSet);
+        Game game;
 
-        if (IsKeyPressed(KEY_LEFT_ALT))
-            grid = !grid;
+        while (!WindowShouldClose()) {
 
-        BeginDrawing();
-            ClearBackground(BLACK);
+            game.update();
 
-            BeginMode2D(player.playerCamera);
-                t_map.drawTileMap(tileSet);
-                player.draw();
+                BeginDrawing();
+                    ClearBackground(BLACK);
+                        BeginMode2D(game.player.playerCamera);
+                        
+                        game.draw();
 
-            EndMode2D();
-
-            DrawRectangleLines(0, 0, 220, 60, RED);
-            if (colliding) {
-                DrawText("Colliding: TRUE", 15, 7.5f, 20, RED);
-            }
-            else {
-                DrawText("Colliding: FALSE", 15, 7.5f, 20, RED);
-            }
-            DrawText(TextFormat("Current Tile: %i", player.playerTile), 15, 30, 20, RED);
-
-        EndDrawing();
+                        EndMode2D();
+                EndDrawing();
+        }
     }
 }

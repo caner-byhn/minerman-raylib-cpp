@@ -21,4 +21,3 @@ struct Player {
 };
 
 int getCornerTile(Vector2 corner, float tileSize, int mapWidth);
-bool detectCollisionDebug(Player& player ,TileMap& tileMap, TileSet& tileSet);
