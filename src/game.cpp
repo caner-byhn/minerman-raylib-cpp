@@ -9,11 +9,21 @@ Game::Game() : tileMap(tileSet) {
 
 void Game::update() {
     player.move(tileMap, tileSet);
+    player.gatherGold(tileMap);
+
+    if (IsKeyPressed(KEY_R)) {
+        state = GameState::RESTART;
+    }
 }
 
 void Game::draw() {
     tileMap.drawTileMap(tileSet);
     player.draw();
+}
 
-    DrawText("Use WASD to move.", 10, 10, 30, WHITE);
+void Game::drawControls() {
+    DrawText("Use WASD to move", 10, 10, 30, WHITE);
+    DrawText("Use LMB to break tiles", 10, 40, 30, WHITE);
+    DrawText("'R' to restart game", 10, 70, 30, WHITE);
+    DrawText("ESC to quit game", 10, 100, 30, WHITE);
 }

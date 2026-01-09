@@ -20,15 +20,21 @@ int main() {
 
         while (!WindowShouldClose()) {
 
+            if (game.state == GameState::RESTART) {
+                break;
+            }
+
             game.update();
 
                 BeginDrawing();
                     ClearBackground(BLACK);
                         BeginMode2D(game.player.playerCamera);
-                        
+
                         game.draw();
 
                         EndMode2D();
+
+                    game.drawControls();
                 EndDrawing();
         }
     }
