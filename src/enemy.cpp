@@ -49,6 +49,14 @@ void Enemy::chase(Player& player, TileMap& tileMap, TileSet& tileSet) {
     float pdx = predictedMovement.x - pos.x;
     float pdy = predictedMovement.y - pos.y;
 
+    if (fabs(pdx) > fabs(dx)) {
+        predictedMovement.x = pos.x + dx;
+    }
+
+    if (fabs(pdy) > fabs(dy)) {
+        predictedMovement.y = pos.y + dy;
+    }
+
     if (!isCollidingWall(tileMap, tileSet, predictedMovement.x, pos.y)) {
         pos.x = predictedMovement.x;
     }
