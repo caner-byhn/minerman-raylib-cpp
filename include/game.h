@@ -1,6 +1,8 @@
+#pragma once
+
 #include "raylib.h"
-#include "player.h"
 #include "tileRenderer.h"
+#include "player.h"
 
 enum class GameState {
     ONGOING,

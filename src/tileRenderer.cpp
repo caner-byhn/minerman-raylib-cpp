@@ -3,6 +3,7 @@
 #include <m_utils.h>
 #include "raylib.h"
 #include "tileRenderer.h"
+#include "enemy.h"
 
 
 TileMap::TileMap(TileSet& tileSet , int size, int w): size(size), width(w){
@@ -30,6 +31,11 @@ TileMap::TileMap(TileSet& tileSet , int size, int w): size(size), width(w){
     for (int i = 0; i < goldAmount; i++) {
         Gold newGold(*this, tileSet);
         golds.push_back(newGold);
+    }
+
+    for (int i = 0; i < enemyAmount; i++) {
+        Enemy newEnemy(*this, tileSet);
+        enemies.push_back(newEnemy);
     }
 }
 
@@ -83,6 +89,10 @@ void TileMap::drawTileMap(TileSet& tileSet) {
                 GOLD
             );
         }
+    }
+
+    for (Enemy& enemy : enemies) {
+        DrawTextureEx(enemy.sprite, enemy.pos, 0.f, 0.5f, WHITE);
     }
 }
 

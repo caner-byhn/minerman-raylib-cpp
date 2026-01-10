@@ -2,6 +2,7 @@
 
 #include "raylib.h"
 #include "tileRenderer.h"
+#include "enemy.h"
 
 struct Player {
     Vector2 pos;

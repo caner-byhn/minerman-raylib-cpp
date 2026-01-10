@@ -13,7 +13,6 @@ int main() {
     SetTargetFPS(60);
     HideCursor();
 
-
     while (!WindowShouldClose()) {
 
         Game game;

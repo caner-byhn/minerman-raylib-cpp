@@ -3,6 +3,7 @@
 #include <vector>
 #include <array>
 #include "raylib.h"
+#include "enemy.h"
 
 struct TileMap;
 struct TileSet;
@@ -45,6 +46,8 @@ struct TileMap {
     int size;
     int goldAmount = 10;
     std::vector<Gold> golds;
+    int enemyAmount = 10;
+    std::vector<Enemy> enemies;
 
     TileMap(TileSet& tileSet , int size = 2500, int width = 50);
     void drawTileMap(TileSet& tileSet);

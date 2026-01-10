@@ -2,6 +2,7 @@
 #include <m_utils.h>
 #include "math.h"
 #include "raylib.h"
+#include "tileRenderer.h"
 #include "player.h"
 
 

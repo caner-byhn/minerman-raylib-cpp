@@ -11,6 +11,10 @@ void Game::update() {
     player.move(tileMap, tileSet);
     player.gatherGold(tileMap);
 
+    for (Enemy& enemy : tileMap.enemies) {
+        enemy.chase(player);
+    }
+
     if (IsKeyPressed(KEY_R)) {
         state = GameState::RESTART;
     }
