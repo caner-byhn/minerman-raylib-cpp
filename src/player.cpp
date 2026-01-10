@@ -180,10 +180,3 @@ bool Player::detectCollision(TileMap& tileMap, TileSet& tileSet, float x, float 
 
     return false;
 }
-
-int getCornerTile(Vector2 corner, float tileSize, int mapWidth) {
-    int cornerTileX = corner.x / tileSize;
-    int cornerTileY = corner.y / tileSize;
-    int cornerTile = cornerTileX + cornerTileY * mapWidth;
-    return cornerTile;
-}

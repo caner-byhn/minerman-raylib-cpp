@@ -20,29 +20,97 @@ Enemy::Enemy(TileMap& tileMap, TileSet& tileSet) {
     pos = {x,y};
 }
 
-void Enemy::chase(Player& player) {
-float playerSize = player.playerSprite.width * 0.5f;
-    
+void Enemy::chase(Player& player, TileMap& tileMap, TileSet& tileSet) {
+    float playerSize = player.playerSprite.width * 0.5f;
+    float tileSize = tileSet.textures[0].width;
     float dx = player.pos.x + (playerSize * 0.5f) - (pos.x + (size * 0.5f));
     float dy = player.pos.y + (playerSize * 0.5f) - (pos.y + (size * 0.5f));
 
+    Vector2 predictedMovement = pos;
+
     if (fabs(dx) < aggroRange && 
-        fabs(dy) < aggroRange &&
-        dx != 0 &&
-        dy != 0) {
+        fabs(dy) < aggroRange) {
         
         if (dx < 0) {
-            pos.x -= speed * GetFrameTime();
+            predictedMovement.x -= speed * GetFrameTime();
         }
         else {
-            pos.x += speed * GetFrameTime();
+            predictedMovement.x += speed * GetFrameTime();
         }
 
         if(dy < 0) {
-            pos.y -= speed * GetFrameTime();
+            predictedMovement.y -= speed * GetFrameTime();
         }
         else {
-            pos.y += speed * GetFrameTime();
+            predictedMovement.y += speed * GetFrameTime();
         }
     }
+
+    float pdx = predictedMovement.x - pos.x;
+    float pdy = predictedMovement.y - pos.y;
+
+    if (!isCollidingWall(tileMap, tileSet, predictedMovement.x, pos.y)) {
+        pos.x = predictedMovement.x;
+    }
+    else {
+        if (pdx < 0) { // Moving left
+            float clampX = (int)(predictedMovement.x / tileSize) * tileSize + tileSize;
+            pos.x = clampX;
+        }
+        else { // Moving right
+            float clampX = (int)((predictedMovement.x + size) / tileSize) * tileSize - size;
+            pos.x = clampX;
+        }
+    }
+
+    if (!isCollidingWall(tileMap, tileSet, pos.x, predictedMovement.y)) {
+        pos.y = predictedMovement.y;
+    }
+    else {
+        if (pdy < 0) { // Moving up
+            float clampY = (int)(predictedMovement.y / tileSize) * tileSize + tileSize;
+            pos.y = clampY;
+        }
+        else { // Moving down
+            float clampY = (int)((predictedMovement.y + size) / tileSize) * tileSize - size;
+            pos.y = clampY;
+        }
+    }
+
+    if (pos.x + size > tileSize * tileMap.width) {
+        pos.x = tileSize * tileMap.width - size;
+    }
+    if (pos.x < 0) {
+        pos.x = 0;
+    } 
+    if (pos.y + size > tileSize * tileMap.height) {
+        pos.y = tileSize * tileMap.height - size;
+    }
+    if (pos.y < 0) {
+        pos.y = 0;
+    }
+}
+
+bool Enemy::isCollidingWall(TileMap& tileMap, TileSet& tileSet, float x, float y) {
+    float tileSize = tileSet.textures[0].width;
+    float epsilon = 0.0001f;
+
+    int enemyTileX = (pos.x + size / 2) / tileSize;
+    int enemyTileY = (pos.y + size / 2) / tileSize;
+    int enemyTile = enemyTile + enemyTile * tileMap.width;
+
+    Vector2 corners[4] = {{x, y},
+                          {x + size - epsilon, y},
+                          {x, y + size - epsilon},
+                          {x + size - epsilon, y + size - epsilon}};
+
+    for (Vector2 corner : corners) {
+        int cornerTile = getCornerTile(corner, tileSize, tileMap.width);
+
+        if (tileMap.tiles[cornerTile].t_type != tileType::EMPTY) {
+            return true;
+        }
+    }
+
+    return false;
 }

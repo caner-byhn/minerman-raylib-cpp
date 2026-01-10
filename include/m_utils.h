@@ -22,3 +22,10 @@ inline float hypotenus(Player& player) {
     
     return sqrtf(a*a + b*b);
 }
+
+inline int getCornerTile(Vector2 corner, float tileSize, int mapWidth) {
+    int cornerTileX = corner.x / tileSize;
+    int cornerTileY = corner.y / tileSize;
+    int cornerTile = cornerTileX + cornerTileY * mapWidth;
+    return cornerTile;
+}

@@ -20,5 +20,3 @@ struct Player {
     void gatherGold(TileMap& tileMap);
     bool detectCollision(TileMap& tileMap, TileSet& tileSet, float x, float y);
 };
-
-int getCornerTile(Vector2 corner, float tileSize, int mapWidth);

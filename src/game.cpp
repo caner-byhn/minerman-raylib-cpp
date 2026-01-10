@@ -12,7 +12,7 @@ void Game::update() {
     player.gatherGold(tileMap);
 
     for (Enemy& enemy : tileMap.enemies) {
-        enemy.chase(player);
+        enemy.chase(player, tileMap, tileSet);
     }
 
     if (IsKeyPressed(KEY_R)) {
