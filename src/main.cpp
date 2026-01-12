@@ -13,28 +13,42 @@ int main() {
     SetTargetFPS(60);
     HideCursor();
 
+    Game game;
+
     while (!WindowShouldClose()) {
 
-        Game game;
-
-        while (!WindowShouldClose()) {
-
-            if (game.state == GameState::RESTART) {
+        switch (game.state) {
+            case GameState::ONGOING:
+                game.update();
+                game.restart();
                 break;
-            }
-
-            game.update();
-
-                BeginDrawing();
-                    ClearBackground(BLACK);
-                        BeginMode2D(game.player.playerCamera);
-
-                        game.draw();
-
-                        EndMode2D();
-
-                    game.drawControls();
-                EndDrawing();
+            
+            case GameState::DEAD:
+                game.restart();
+                break;
+            
+            case GameState::WIN:
+                game.restart();
+                break;
+            
+            case GameState::RESTART:
+                game.reset();
+                break;
+            
+            default:
+                break;
         }
+
+        BeginDrawing();
+            ClearBackground(BLACK);
+                BeginMode2D(game.player.playerCamera);
+
+                game.draw();
+
+                EndMode2D();
+
+            game.drawControls();
+        EndDrawing();
     }
+
 }

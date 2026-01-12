@@ -10,7 +10,7 @@ Player::Player(): pos({0, 350}), crosshairPos({0,0}) ,speed(125.0f) {
     playerSprite = LoadTexture("../assets/player.png");
     playerCamera.target = {pos.x + playerSprite.width, pos.y + playerSprite.height};
     playerCamera.offset = {GetScreenWidth() / 2.f, GetScreenHeight() / 2.f};
-    playerCamera.zoom = 1.0f;
+    playerCamera.zoom = 2.0f;
     playerCamera.rotation = 0.0f;
 }
 
@@ -89,7 +89,7 @@ void Player::move(TileMap& tileMap, TileSet& tileSet) {
         }
     }
 
-    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && hypotenus(*this) <= miningRange) {
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && hypotenus(*this) <= miningRange) {
         mineBlock(tileMap, tileSet, tileSize);
     }
     
@@ -242,7 +242,6 @@ void Player::mineBlock(TileMap& tileMap ,TileSet& tileSet, float tileSize) {
 void Player::draw() {
     playerCamera.target = {pos.x + playerSprite.width, pos.y + playerSprite.height};
     DrawTextureEx(playerSprite, pos, 0.0f, 0.5f, WHITE);
-    DrawRectangleLines(pos.x, pos.y, playerSprite.width * 0.5f, playerSprite.height * 0.5f, RED);
 
     DrawCircleLines(crosshairPos.x, crosshairPos.y, 5.f, WHITE);
 
@@ -268,14 +267,12 @@ bool Player::detectCollision(TileMap& tileMap, TileSet& tileSet, float x, float 
                           {x + playerSize - epsilon, y + playerSize - epsilon}};
 
     for (Enemy& enemy : tileMap.enemies) {
-        if (enemy.pos.x > pos.x &&
-            enemy.pos.x < pos.x + playerSize &&
-            enemy.pos.y > pos.y &&
-            enemy.pos.y < pos.y + playerSize) 
-            {
+        bool collisionX = pos.x + playerSize > enemy.pos.x && enemy.pos.x + enemy.size > pos.x;
+        bool collisionY = pos.y + playerSize > enemy.pos.y && enemy.pos.y + enemy.size > pos.y;
 
+        if (collisionX && collisionY) {
             alive = false;
-            }
+        }
     }
 
     for (Vector2 corner : corners) {

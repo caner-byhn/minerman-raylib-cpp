@@ -19,6 +19,8 @@ struct Game {
 
     Game();
     void update();
+    void restart();
     void draw();
     void drawControls();
+    void reset();
 };
