@@ -112,6 +112,96 @@ void Player::move(TileMap& tileMap, TileSet& tileSet) {
     }
 }
 
+void Player::shoot() {
+    float playerSize = playerSprite.width * 0.5f;
+
+    if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+        Bullet newBullet;
+        newBullet.pos = {pos.x + playerSize * 0.5f, pos.y + playerSize * 0.5f};
+
+        float dx = crosshairPos.x - (pos.x + playerSize * 0.5f);
+        float dy = crosshairPos.y - (pos.y + playerSize * 0.5f);
+
+        float vLen = sqrt(dx*dx + dy*dy);
+
+        if (vLen != 0) {
+            newBullet.xVel = dx / vLen;
+            newBullet.yVel = dy / vLen;
+        }
+
+        bullets.push_back(newBullet);
+    }
+}
+
+void Bullet::move() {
+    pos.x += xVel * speed * GetFrameTime();
+    pos.y += yVel * speed * GetFrameTime();
+}
+
+void Bullet::draw() {
+    DrawCircle(pos.x, pos.y, 3.f, GREEN);
+}
+
+void Player::moveBullets() {
+    if (!bullets.empty()) {
+        for (Bullet& bullet : bullets) {
+            bullet.move();
+        }
+    }
+}
+
+void Player::bulletCollisions(TileMap& tileMap, TileSet& tileSet) {
+    float tileSize = tileSet.textures[0].width;
+
+    if (!bullets.empty()) {
+        for (auto it = bullets.begin(); it != bullets.end(); ) {
+            int bulletTileX = it->pos.x / tileSize;
+            int bulletTileY = it->pos.y / tileSize;
+            int bulletTile = bulletTileX + bulletTileY * tileMap.width;
+
+            if (tileMap.tiles[bulletTile].t_type != tileType::EMPTY) {
+                it = bullets.erase(it);
+            }
+            else if (it->pos.x < 0 ||
+                     it->pos.x > tileMap.width * tileSize ||
+                     it->pos.y < 0 ||
+                     it->pos.y > tileMap.height * tileSize) {
+                it = bullets.erase(it);
+            }
+            else {
+                it++;
+            }
+        }
+    }
+
+    if (!bullets.empty() && !tileMap.enemies.empty()) {
+        for (auto it = bullets.begin(); it != bullets.end(); ) {
+            bool hit = false;
+            int bulletTileX = it->pos.x / tileSize;
+            int bulletTileY = it->pos.y / tileSize;
+            int bulletTile = bulletTileX + bulletTileY * tileMap.width;
+
+            for (auto itEnemy = tileMap.enemies.begin(); itEnemy != tileMap.enemies.end(); ) {
+                if (it->pos.x > itEnemy->pos.x &&
+                    it->pos.x < itEnemy->pos.x + itEnemy->size &&
+                    it->pos.y > itEnemy->pos.y &&
+                    it->pos.y < itEnemy->pos.y + itEnemy->size) 
+                    {
+                        itEnemy = tileMap.enemies.erase(itEnemy);
+                        it = bullets.erase(it);
+                        hit = true;
+                        break;
+                }
+                else {
+                    itEnemy++;
+                }
+            }
+            if(!hit)
+                it++;
+        }
+    }
+}
+
 void Player::gatherGold(TileMap& tileMap) {
     float playerSize = playerSprite.width * 0.5f;
 
@@ -128,6 +218,7 @@ void Player::gatherGold(TileMap& tileMap) {
             gold.collected == false)
         {
             gold.collected = true;
+            goldCollected++;
             std::cout << "Gathered gold at position: {" << gold.pos.x << "," << gold.pos.y << "}\n";
         }
     }
@@ -154,6 +245,12 @@ void Player::draw() {
     DrawRectangleLines(pos.x, pos.y, playerSprite.width * 0.5f, playerSprite.height * 0.5f, RED);
 
     DrawCircleLines(crosshairPos.x, crosshairPos.y, 5.f, WHITE);
+
+    if (!bullets.empty()) {
+        for (Bullet& bullet : bullets) {
+            bullet.draw();
+        }
+    }
 }
 
 bool Player::detectCollision(TileMap& tileMap, TileSet& tileSet, float x, float y) {
@@ -169,6 +266,17 @@ bool Player::detectCollision(TileMap& tileMap, TileSet& tileSet, float x, float 
                           {x + playerSize - epsilon, y},
                           {x, y + playerSize - epsilon},
                           {x + playerSize - epsilon, y + playerSize - epsilon}};
+
+    for (Enemy& enemy : tileMap.enemies) {
+        if (enemy.pos.x > pos.x &&
+            enemy.pos.x < pos.x + playerSize &&
+            enemy.pos.y > pos.y &&
+            enemy.pos.y < pos.y + playerSize) 
+            {
+
+            alive = false;
+            }
+    }
 
     for (Vector2 corner : corners) {
         int cornerTile = getCornerTile(corner, tileSize, tileMap.width);
